@@ -164,7 +164,7 @@ void PlotWidget::saveSelectedSheets(QPainter &p)
                 const int sheetSortId = data.reebSpace2.sheetOrder.at(sheetId);
                 const array<float, 3> colorF = colours::getColour(sheetSortId);
 
-                QColor color = QColor::fromRgbF(colorF[0], colorF[1], colorF[2]);
+                QColor color = QColor::fromRgbF(colorF[0], colorF[1], colorF[2], 0.4);
 
                 QPainter sp(&sheetPixmaps[sheetId]);
                 //sp.setTransform(p.combinedTransform());  // <-- THIS is the key line
@@ -1060,8 +1060,8 @@ void PlotWidget::paintEvent(QPaintEvent*)
 
 
     p.restore();
-    drawAxisLabels(p);
-    //drawAxisLabels2(p);
+    //drawAxisLabels(p);
+    drawAxisLabels2(p);
 }
 
 

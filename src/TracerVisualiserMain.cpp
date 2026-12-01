@@ -264,7 +264,7 @@ int main(int argc, char* argv[])
 
 
     Timer::start();
-    reebSpace2.computeSheetBoundaries(singularArrangement);
+    reebSpace2.computeSheetBoundaries2(tetMesh, singularArrangement);
     Timer::stop("Computing sheet boundaries             :");
 
 

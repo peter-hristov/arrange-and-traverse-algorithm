@@ -212,6 +212,109 @@ std::vector<Halfedge_const_handle> getBoundaryComponent(const std::unordered_set
 }
 
 
+void ReebSpace2::computeSheetBoundaries2(TetMesh &tetMesh, Arrangement &singularArrangement)
+{
+
+    // Collect the half-edge on the boundary of each sheet 
+    //
+    std::map<int, std::unordered_set<Halfedge_const_handle>> halfEdgePerSheet;
+
+    for (auto he = singularArrangement.arr.halfedges_begin(); he != singularArrangement.arr.halfedges_end(); ++he)
+    {
+        if (true == he->face()->is_fictitious() || true == he->face()->is_unbounded())
+        {
+            continue;
+        }
+
+        // Collect face sheets
+        //
+        const int faceId = he->face()->data();
+        std::set<int> faceSheets;
+        for (const int &componentId : this->correspondenceGraph[faceId])
+        {
+            const int sheetId = this->correspondenceGraphDS.find(componentId);
+            faceSheets.insert(sheetId);
+        }
+
+        // Collect twin face sheets
+        //
+        const int twinFaceId = he->twin()->face()->data();
+        std::set<int> twinFaceSheets;
+        for (const int &componentId : this->correspondenceGraph[twinFaceId])
+        {
+            const int sheetId = this->correspondenceGraphDS.find(componentId);
+            twinFaceSheets.insert(sheetId);
+        }
+
+
+        // If this face has a sheet, that the twin does not, it's on the boundary
+        //
+        for (const int sheetId : faceSheets)
+        {
+            if (false == twinFaceSheets.contains(sheetId))
+            {
+                halfEdgePerSheet[sheetId].insert(he);
+            }
+        }
+    }
+
+
+
+    std::map<int, bool> isLeafSheet;
+    // Check which are definite
+
+    for (const auto &[sheetId, halfEdges] : halfEdgePerSheet)
+    {
+
+        bool isLeaf = false;
+        for (const auto &he : halfEdges)
+        {
+            const Segment_2 &segment = *singularArrangement.arr.originating_curves_begin(he);
+            const int aIndex = singularArrangement.arrangementPointIndices.at(segment.source());
+            const int bIndex = singularArrangement.arrangementPointIndices.at(segment.target());
+            const int edgeType = tetMesh.edgeSingularTypes.at({aIndex, bIndex});
+
+            if (edgeType == 0)
+            {
+                isLeaf = true;
+            }
+
+        }
+
+        isLeafSheet[sheetId] = isLeaf;
+    }
+
+    int totalSheets = 0;
+    int leafSheets = 0;
+    for (const auto &[sheetId, isLeaf] : isLeafSheet)
+    {
+        totalSheets++;
+        if (isLeaf)
+        {
+            leafSheets++;
+        }
+    }
+
+    std::cout << "Leaf sheets: " << leafSheets << " / " << totalSheets
+        << " (ratio " << (totalSheets > 0 ? static_cast<double>(leafSheets) / totalSheets : 0.0) << ")\n";
+
+    // Loop around the boundaries of each sheet to sort the half-edges
+    //
+    for (const auto &[sheetId, halfEdges] : halfEdgePerSheet)
+    {
+        const auto &sheetHalfEdges = halfEdgePerSheet.at(sheetId);
+
+        std::unordered_set<Halfedge_const_handle> visitedHalfEdges;
+
+        for (const auto &halfEdge : halfEdges)
+        {
+            if (false == visitedHalfEdges.contains(halfEdge))
+            {
+                this->sheetBoundaries[sheetId].push_back(getBoundaryComponent(sheetHalfEdges, halfEdge, visitedHalfEdges));
+            }
+        }
+    }
+}
 
 void ReebSpace2::computeSheetBoundaries(Arrangement &singularArrangement)
 {

@@ -139,6 +139,7 @@ class ReebSpace2
         void computeSheets(Arrangement &singularArrangement);
 
         void computeSheetBoundaries(Arrangement &singularArrangement);
+        void computeSheetBoundaries2(TetMesh &tetMesh, Arrangement &singularArrangement);
         std::vector<std::vector<std::array<double, 2>>> computeSheetControlPolygons(const int);
 
         // Unit Tests, mostly depricated
