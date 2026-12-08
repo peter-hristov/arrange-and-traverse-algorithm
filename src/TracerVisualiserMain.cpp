@@ -20,6 +20,7 @@
 #include "./UnitTests.h"
 #include "./Performance.h"
 #include "./Fiber.h"
+#include "./GloballyRegularEdges.h"
 #include "./LoadingBar.hpp"
 #include "./TetMesh.h"
 #include "./Augmentation.h"
@@ -44,6 +45,9 @@ int main(int argc, char* argv[])
 
     bool unitTestFiberGraphs = false;
     cliApp.add_flag("--unitTestFiberGraphs, -U", unitTestFiberGraphs, "Compute the sheets with arrange and traverse and check if they are the same as with singular arrange and traverse.");
+
+    bool countGloballyRegularEdges = false;
+    cliApp.add_flag("--countGloballyRegularEdges", countGloballyRegularEdges, "Count the edges whose fiber components never touch a singular edge.");
 
     bool discardFiberSeeds = false;
     cliApp.add_flag("--discardPreimageGraphs, -d", discardFiberSeeds, "Discard the seeds for generating fibers based on sheets, discard to save a bit of memory (not too much).");
@@ -299,6 +303,12 @@ int main(int argc, char* argv[])
     singularArrangement.buildAABBtree(tetMesh);
     Timer::stop("Arrangement AABB Tree                  :");
 
+    if (countGloballyRegularEdges)
+    {
+        Timer::start();
+        globalregularity::countGloballyRegularEdges(tetMesh, singularArrangement, reebSpace2);
+        Timer::stop("Globally regular edges                 :");
+    }
 
     std::cout << "\nThe Reeb space has this many sheets " << reebSpace2.correspondenceGraphDS.countComponents() << std::endl;
 

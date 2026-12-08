@@ -41,6 +41,7 @@ set(SOURCES
     ./src/ReebSpace2.cpp
     ./src/Fiber.cpp
     ./src/SeedSet.cpp
+    ./src/GloballyRegularEdges.cpp
     ./src/Arrangement.cpp
     ./src/Augmentation.cpp
     ./src/ReebSpace.cpp
